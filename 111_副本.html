@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExoBrain | Intelligent Compute Hardware</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        window.FontAwesomeConfig = { autoReplaceSvg: 'nest' };
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'exo-yellow': '#FFC100',
+                        'exo-yellow-light': '#FFF9E6',
+                        'exo-dark': '#111827',
+                        'exo-warm-dark': '#1A1708',
+                        'exo-gray': '#F3F4F6',
+                        'exo-cream': '#FFFDF5',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 12px rgba(255, 193, 0, 0.25)',
+                        'glow-sm': '0 0 8px rgba(255, 193, 0, 0.15)',
+                        'glow-lg': '0 0 30px rgba(255, 193, 0, 0.2)',
+                        'card': '0 8px 32px -4px rgba(0, 0, 0, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-3.1.1.min.js"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #08090c;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FFC100;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e6ae00;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #08090C;
+            /* Deep dark base */
+            color: #E5E7EB;
+            /* Off-white text */
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Dark Mode Tech Grid Background */
+        .tech-grid {
+            background-color: #08090C;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Glowing Text Effects - Refined */
+        .yellow-glow-text {
+            text-shadow: 0 0 15px rgba(255, 193, 0, 0.4);
+            color: #FFC100;
+        }
+
+        .white-glow-text {
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.3);
+            color: #FFFFFF;
+        }
+
+        /* Noise Texture Overlay */
+        .noise::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.025;
+            z-index: 9999;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+        }
+
+        /* Section title decorator - Premium Refinement */
+        .section-title {
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: #FFC100;
+            border-radius: 2px;
+            opacity: 0.8;
+        }
+
+        .section-title-left::after {
+            left: 0;
+            transform: none;
+        }
+
+        /* Dark Glassmorphism Cards (Replacing simple white cards) */
+        .glass-card,
+        .dark-card {
+            background: rgba(18, 19, 24, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+        }
+
+        .glass-card:hover,
+        .dark-card:hover {
+            border-color: rgba(255, 193, 0, 0.3);
+            background: rgba(22, 23, 30, 0.85);
+            transform: translateY(-2px);
+        }
+
+        /* Intense Card Glow (for active/featured items) */
+        .card-glow {
+            position: relative;
+        }
+
+        .card-glow::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            background: linear-gradient(135deg, rgba(255, 193, 0, 0.4), transparent 60%);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card-glow:hover::before {
+            opacity: 1;
+        }
+
+        /* Gradient glowing buttons */
+        .btn-primary {
+            background: #FFC100;
+            color: #08090C;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 193, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            background: #FFD54F;
+            box-shadow: 0 6px 20px rgba(255, 193, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 193, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 193, 0, 0.2);
+        }
+
+        /* Warm dark sections */
+        .warm-dark {
+            background-color: #1A1708;
+        }
+
+        /* Flow arrow gradient */
+        .flow-arrow {
+            background: linear-gradient(90deg, rgba(255, 193, 0, 0.1), rgba(255, 193, 0, 0.5));
+        }
+
+        /* 图标动力学参数 - 您可以修改这里 */
+        :root {
+            --hero-rotate-speed: 40s;
+            /* 旋转一圈的时间 (数值越大越慢) */
+            --hero-breath-speed: 8s;
+            /* 呼吸速度稍微变慢一点，更自然 */
+            --hero-breath-scale: 1.02;
+            /* 缩小呼吸幅度，从 1.03 降到 1.02，更轻微 */
+        }
+
+        @keyframes hero-rotate {
+            from {
+                transform: rotate(0deg) translateZ(0);
+            }
+
+            to {
+                transform: rotate(-360deg) translateZ(0);
+            }
+        }
+
+        @keyframes hero-breath {
+
+            0%,
+            100% {
+                transform: scale(1) translateZ(0);
+            }
+
+            50% {
+                transform: scale(var(--hero-breath-scale)) translateZ(0);
+            }
+        }
+
+        .animate-hero-dynamic {
+            animation:
+                hero-rotate var(--hero-rotate-speed) linear infinite,
+                hero-breath var(--hero-breath-speed) ease-in-out infinite;
+            will-change: transform;
+            backface-visibility: hidden;
+        }
+
+        /* Nav link hover underline */
+        .nav-link {
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #FFC100;
+            transition: width 0.3s ease;
+            border-radius: 1px;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body class="antialiased bg-[#08090C] noise">
+
+    <!-- Header -->
+    <header id="header"
+        class="fixed w-full top-0 z-50 bg-black/10 backdrop-blur-2xl border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)]">
+        <div class="max-w-[1440px] mx-auto px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Official ExoBrain Logo -->
+                <div class="w-8 h-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370.504 370.506"
+                        class="w-full h-full drop-shadow-[0_0_8px_rgba(255,193,0,0.5)]">
+                        <path
+                            d="M172.08,369.3a28.857,28.857,0,0,1-7.891-26.143c-.807-12.814-4.364-16.61-4.364-16.61l.033-.03-21.381-21.381-.051.045s-3.324-4.223-19.82-5.919l-.034,0a28.881,28.881,0,1,1,24.363-24.684c.025.111.048.227.067.346.022-.435.046-.866.08-1.3.031-.319.052.4.052,1.1a9.032,9.032,0,0,1-.025,1.118.63.63,0,0,1-.021-.183c-.019-.263-.046-.505-.086-.735a32.933,32.933,0,0,0,5.2,18.942l23.127,23.127c1.864,1.43,6.822,4.015,17.739,3.192l.382-.025A28.882,28.882,0,1,1,172.08,369.3Zm78.186-78.188a28.878,28.878,0,1,1,20.421,8.459A28.878,28.878,0,0,1,250.266,291.107Zm78.186-78.185a28.878,28.878,0,1,1,20.421,8.459A28.878,28.878,0,0,1,328.451,212.922Zm-156.371,0a29.176,29.176,0,0,1-2.2-2.464q-.108-.1-.217-.2a46.817,46.817,0,0,0-18.918-10.333H76.706l-.006.07s-8.136.813-16.324,8.208a28.846,28.846,0,1,1,.433-30.713c7.659,7.177,13.729,7.568,14.67,7.584h75.531a34.531,34.531,0,0,0,17.6-8.808,28.885,28.885,0,1,1,3.469,36.657Zm78.186-78.185a28.878,28.878,0,1,1,20.421,8.459A28.878,28.878,0,0,1,250.266,134.736Zm-156.371,0a28.883,28.883,0,0,1,27.2-48.5c.279.006.57.021.876.047,7.674.64,12.117-1.742,14.271-3.465l1.637-1.637,23.13-23.132c1.332-1.736,3.665-6.159,3.313-15.592a28.884,28.884,0,1,1,29.858,22.5c-.583.046-1.222.071-1.922.073-16.916.05-21.691,4.527-21.691,4.527l-.03-.034L149.151,90.909l.045.05a1.281,1.281,0,0,0-.232.137l-.875.875c-1.329,1.689-3.525,6.061-4.662,17.091-.1.921-.218,1.744-.364,2.475a28.881,28.881,0,0,1-49.169,23.2Z"
+                            transform="translate(-7.249 -7.249)" fill="#FFC100" />
+                    </svg>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-white">ExoBrain</span>
+            </div>
+
+            <nav class="hidden lg:flex items-center gap-8">
+                <a href="#"
+                    class="nav-link text-sm font-medium text-gray-300 hover:text-white transition-colors">Home</a>
+                <a href="#"
+                    class="nav-link text-sm font-medium text-gray-300 hover:text-white transition-colors">Product</a>
+                <a href="#" class="nav-link text-sm font-medium text-gray-300 hover:text-white transition-colors">How It
+                    Works</a>
+                <a href="#"
+                    class="nav-link text-sm font-medium text-gray-300 hover:text-white transition-colors">Network</a>
+                <a href="#"
+                    class="nav-link text-sm font-medium text-gray-300 hover:text-white transition-colors">Developers</a>
+                <a href="#" class="nav-link text-sm font-medium text-gray-300 hover:text-white transition-colors">Noos
+                    Network</a>
+                <a href="#" class="text-sm font-medium text-gray-300 hover:text-white transition-colors"><i
+                        class="fa-brands fa-x-twitter"></i></a>
+            </nav>
+
+            <button class="lg:hidden text-white">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 01 Hero Section -->
+    <section id="hero"
+        class="relative pt-32 pb-20 min-h-[800px] flex items-center tech-grid !overflow-visible border-b border-white/5 group">
+        <!-- Interactive Mouse Follow Glow -->
+        <div id="hero-glow"
+            class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-0"
+            style="background: radial-gradient(800px circle at 50% 50%, rgba(255,193,0,0.1), transparent 40%);"></div>
+
+        <!-- Ambient Base Glow (Softened) -->
+        <div class="absolute inset-0 z-0 opacity-20 pointer-events-none"
+            style="background: radial-gradient(circle at 75% 50%, rgba(255,193,0,0.15) 0%, transparent 60%);"></div>
+
+        <div class="max-w-[1440px] mx-auto px-8 w-full relative h-[600px] flex items-center z-10">
+
+            <!-- Image & Floating Elements (Right aligned, full height backdrop) -->
+            <div
+                class="absolute right-0 top-1/2 -translate-y-1/2 w-[600px] h-[600px] flex items-center justify-center pointer-events-none opacity-40 lg:opacity-100 z-0">
+                <!-- Massive Glowing Central Orb (Softened) -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-[120px] opacity-10"
+                    style="background: #FFC100;"></div>
+
+                <!-- Abstract 3D Node Visualization -->
+                <div class="relative w-full h-full transform translate-x-32 lg:translate-x-0">
+                    <img class="w-full h-full object-contain filter drop-shadow-[0_0_15px_rgba(255,193,0,0.1)] animate-hero-dynamic"
+                        src="tubiao.png" alt="ExoBrain Network Node" />
+                </div>
+
+                <!-- Floating Elements -->
+                <div class="dark-card absolute top-[20%] left-[10%] p-5 rounded-xl pointer-events-auto animate-bounce border-l-2 border-l-exo-yellow"
+                    style="animation-duration: 3s;">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-exo-yellow border border-white/10">
+                            <i class="fa-solid fa-microchip drop-shadow-[0_0_5px_#FFC100]"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Compute Status
+                            </div>
+                            <div class="text-sm font-mono font-bold text-gray-100 mt-1">Active Node</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dark-card absolute bottom-[20%] right-[20%] p-5 rounded-xl pointer-events-auto animate-bounce border-r-2 border-r-exo-yellow"
+                    style="animation-duration: 4s;">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white border border-white/10 shadow-[0_0_15px_rgba(255,255,255,0.1)]">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Network</div>
+                            <div class="text-sm font-mono font-bold text-gray-100 mt-1">Verifiable</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlapping Text Content (Left aligned, wide) -->
+            <div
+                class="relative z-10 w-full lg:w-[65%] max-w-3xl border-none bg-transparent shadow-none p-8 lg:p-0 rounded-3xl">
+                <div
+                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-xs font-semibold text-exo-yellow mb-6 shadow-glow-sm">
+                    <span class="w-2 h-2 rounded-full bg-exo-yellow animate-pulse shadow-[0_0_10px_#FFC100]"></span>
+                    ExoBrain Testnet Live
+                </div>
+                <h1
+                    class="text-6xl md:text-7xl lg:text-[5rem] font-black tracking-tight text-white mb-6 leading-[1.1] drop-shadow-md">
+                    ExoBrain
+                </h1>
+                <h2 class="text-3xl lg:text-4xl font-medium text-gray-400 mb-8 max-w-2xl leading-snug">
+                    Intelligent Compute Hardware for the AGI Economy
+                </h2>
+
+                <div
+                    class="flex items-start gap-4 mb-10 border-l-4 border-exo-yellow pl-6 bg-gradient-to-r from-yellow-500/5 to-transparent p-4 rounded-r-2xl max-w-xl">
+                    <p class="text-xl text-gray-300 font-light leading-relaxed">
+                        A Native Compute Node converting real AI computation into verifiable on-chain intelligence.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-4">
+                    <button
+                        class="btn-primary px-8 py-4 font-semibold rounded-xl flex items-center gap-3 group text-lg tracking-wide">
+                        Join Testnet
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <button class="btn-secondary px-8 py-4 font-semibold rounded-xl text-lg transition-colors">
+                        Run Nodes
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 02 World View Anchor -->
+    <section id="worldview" class="py-24 bg-[#08090C] relative">
+        <div class="max-w-[1440px] mx-auto px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="section-title text-4xl font-bold mb-6 text-white drop-shadow-sm">From Physical Compute to
+                    <span class="text-exo-yellow">On-Chain Intelligence</span>
+                </h2>
+                <p class="text-xl text-gray-400">ExoBrain converts raw GPU computation into verifiable on-chain
+                    intelligence contributions.</p>
+            </div>
+
+            <div
+                class="relative py-12 px-8 rounded-3xl border border-white/5 bg-[#12131A] shadow-[inset_0_0_80px_rgba(255,193,0,0.03)]">
+                <div class="flex flex-col lg:flex-row justify-between items-center gap-8 relative z-10">
+                    <!-- Step 1 -->
+                    <div class="text-center group w-full lg:w-auto">
+                        <div
+                            class="w-20 h-20 mx-auto dark-card rounded-2xl flex items-center justify-center mb-4 transition-all duration-300">
+                            <i
+                                class="fa-solid fa-server text-3xl text-gray-500 group-hover:text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-300 group-hover:text-white transition-colors">GPU</h3>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div
+                        class="hidden lg:block flex-1 h-[2px] bg-gradient-to-r from-transparent via-yellow-500/20 to-exo-yellow/80 relative">
+                        <i
+                            class="fa-solid fa-chevron-right absolute -right-2 top-1/2 -translate-y-1/2 text-exo-yellow drop-shadow-[0_0_5px_rgba(255,193,0,0.5)]"></i>
+                    </div>
+
+                    <!-- Step 2 (Highlighted) -->
+                    <div class="text-center group w-full lg:w-auto relative">
+                        <div
+                            class="absolute -inset-6 bg-yellow-500/20 rounded-full -z-10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        </div>
+                        <div
+                            class="w-24 h-24 mx-auto bg-gradient-to-br from-exo-yellow to-yellow-600 rounded-2xl shadow-[0_0_30px_rgba(255,193,0,0.3)] flex items-center justify-center mb-4 transform scale-110 border border-yellow-300/50">
+                            <i class="fa-solid fa-brain text-4xl text-gray-900 drop-shadow-sm"></i>
+                        </div>
+                        <h3 class="font-bold text-white text-lg yellow-glow-text">ExoBrain</h3>
+                        <span
+                            class="text-xs font-mono text-yellow-500 bg-yellow-500/10 border border-yellow-500/20 px-3 py-1 rounded mt-2 inline-block shadow-[0_0_10px_rgba(255,193,0,0.2)]">CORE
+                            NODE</span>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div
+                        class="hidden lg:block flex-1 h-[2px] bg-gradient-to-r from-transparent via-yellow-500/20 to-exo-yellow/80 relative">
+                        <i
+                            class="fa-solid fa-chevron-right absolute -right-2 top-1/2 -translate-y-1/2 text-exo-yellow drop-shadow-[0_0_5px_rgba(255,193,0,0.5)]"></i>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="text-center group w-full lg:w-auto">
+                        <div
+                            class="w-20 h-20 mx-auto dark-card rounded-2xl flex items-center justify-center mb-4 transition-all duration-300">
+                            <i
+                                class="fa-solid fa-fingerprint text-3xl text-gray-500 group-hover:text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-300 group-hover:text-white transition-colors">PoAC</h3>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div
+                        class="hidden lg:block flex-1 h-[2px] bg-gradient-to-r from-transparent via-yellow-500/20 to-exo-yellow/80 relative">
+                        <i
+                            class="fa-solid fa-chevron-right absolute -right-2 top-1/2 -translate-y-1/2 text-exo-yellow drop-shadow-[0_0_5px_rgba(255,193,0,0.5)]"></i>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="text-center group w-full lg:w-auto">
+                        <div
+                            class="w-20 h-20 mx-auto dark-card rounded-2xl flex items-center justify-center mb-4 transition-all duration-300">
+                            <i
+                                class="fa-solid fa-network-wired text-3xl text-gray-500 group-hover:text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-300 group-hover:text-white transition-colors">Noos</h3>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div
+                        class="hidden lg:block flex-1 h-[2px] bg-gradient-to-r from-transparent via-yellow-500/20 to-exo-yellow/80 relative">
+                        <i
+                            class="fa-solid fa-chevron-right absolute -right-2 top-1/2 -translate-y-1/2 text-exo-yellow drop-shadow-[0_0_5px_rgba(255,193,0,0.5)]"></i>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="text-center group w-full lg:w-auto">
+                        <div
+                            class="w-20 h-20 mx-auto dark-card rounded-2xl flex items-center justify-center mb-4 transition-all duration-300">
+                            <i
+                                class="fa-solid fa-robot text-3xl text-gray-500 group-hover:text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.8)]"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-300 group-hover:text-white transition-colors">Noema & Agents</h3>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div
+                        class="hidden lg:block flex-1 h-[2px] bg-gradient-to-r from-transparent via-yellow-500/20 to-exo-yellow/80 relative">
+                        <i
+                            class="fa-solid fa-chevron-right absolute -right-2 top-1/2 -translate-y-1/2 text-exo-yellow drop-shadow-[0_0_5px_rgba(255,193,0,0.5)]"></i>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="text-center group w-full lg:w-auto">
+                        <div
+                            class="w-20 h-20 mx-auto dark-card rounded-2xl flex items-center justify-center mb-4 transition-all duration-300 border-yellow-500/30">
+                            <i
+                                class="fa-solid fa-layer-group text-3xl text-exo-yellow group-hover:text-white drop-shadow-[0_0_10px_rgba(255,193,0,0.5)]"></i>
+                        </div>
+                        <h3 class="font-bold text-exo-yellow group-hover:text-white transition-colors">Applications</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03 Why ExoBrain -->
+    <section id="why" class="py-24 tech-grid relative bg-[#12131A] border-y border-white/5">
+        <div class="max-w-[1440px] mx-auto px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="section-title text-4xl font-bold mb-6 text-white drop-shadow-md">AGI Requires <span
+                        class="text-exo-yellow">Verifiable</span> Intelligence — Not Just More
+                    Compute</h2>
+                <p class="text-xl text-gray-400 max-w-2xl mx-auto font-light">Unmeasured or unsettled intelligence
+                    cannot become
+                    productive input to AGI.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12 md:mb-16">
+                <!-- Card 1 -->
+                <div class="card-glow dark-card p-8 rounded-2xl overflow-hidden group">
+                    <div
+                        class="w-14 h-14 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-6 text-exo-yellow group-hover:border-yellow-500/30 transition-colors">
+                        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Output Black Hole</h3>
+                    <p class="text-gray-400 leading-relaxed font-light">Intelligent outputs cannot be reliably measured
+                        or
+                        attributed in current systems.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card-glow dark-card p-8 rounded-2xl overflow-hidden group md:translate-y-12">
+                    <div
+                        class="w-14 h-14 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-6 text-exo-yellow group-hover:border-yellow-500/30 transition-colors">
+                        <i class="fa-solid fa-droplet-slash text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Value Leakage</h3>
+                    <p class="text-gray-400 leading-relaxed font-light">Model and agent improvements fail to persist or
+                        compound
+                        over time.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="card-glow dark-card p-8 rounded-2xl overflow-hidden group md:translate-y-24">
+                    <div
+                        class="w-14 h-14 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center mb-6 text-exo-yellow group-hover:border-yellow-500/30 transition-colors">
+                        <i class="fa-solid fa-eye-slash text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white">Compute Black Box</h3>
+                    <p class="text-gray-400 leading-relaxed font-light">There is no reliable way to verify whether
+                        compute is
+                        actually used for real AI tasks.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center mt-12 md:mt-0">
+                <div class="h-16 w-[2px] bg-gradient-to-b from-transparent via-yellow-500/50 to-exo-yellow mb-4"></div>
+                <div
+                    class="bg-gradient-to-r from-exo-yellow to-yellow-600 text-gray-900 px-8 py-3 rounded-full font-bold shadow-[0_0_30px_rgba(255,193,0,0.4)] flex items-center gap-2 border border-yellow-300">
+                    <i class="fa-solid fa-check-circle"></i> Solved by ExoBrain
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04 What ExoBrain Does -->
+    <section id="role" class="py-24 bg-[#08090C] relative overflow-hidden">
+        <div class="absolute left-0 top-1/2 -translate-y-1/2 w-96 h-96 rounded-full blur-[120px] -z-10 opacity-20"
+            style="background: #FFC100;"></div>
+        <div class="max-w-[1440px] mx-auto px-8 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+            <div class="order-2 lg:order-1 relative">
+                <div class="relative rounded-3xl p-8 dark-card">
+                    <!-- Simple Vertical Flow Graphic -->
+                    <div class="flex flex-col gap-3 relative z-10">
+                        <div
+                            class="flex items-center gap-4 bg-black/40 backdrop-blur-sm p-4 rounded-xl border border-white/5 hover:border-yellow-500/50 transition-colors group cursor-default shadow-lg">
+                            <div
+                                class="w-12 h-12 bg-white/5 rounded-xl border border-white/10 flex items-center justify-center text-gray-400 group-hover:text-exo-yellow group-hover:border-yellow-500/30 transition-colors">
+                                <i
+                                    class="fa-solid fa-laptop-code text-lg drop-shadow-[0_0_5px_rgba(255,255,255,0.3)] group-hover:drop-shadow-[0_0_8px_#FFC100]"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-200 group-hover:text-white transition-colors">
+                                    Execute AI Tasks</h4>
+                                <p class="text-sm text-gray-500">Standardized computation</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center py-2">
+                            <div class="h-10 w-[1px] bg-gradient-to-b from-exo-yellow/50 to-transparent relative">
+                                <i
+                                    class="fa-solid fa-chevron-down absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] text-exo-yellow/50"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="flex items-center gap-4 bg-black/40 backdrop-blur-sm p-4 rounded-xl border border-white/5 hover:border-yellow-500/50 transition-colors group cursor-default shadow-lg">
+                            <div
+                                class="w-12 h-12 bg-white/5 rounded-xl border border-white/10 flex items-center justify-center text-gray-400 group-hover:text-exo-yellow group-hover:border-yellow-500/30 transition-colors">
+                                <i
+                                    class="fa-solid fa-file-signature text-lg drop-shadow-[0_0_5px_rgba(255,255,255,0.3)] group-hover:drop-shadow-[0_0_8px_#FFC100]"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-200 group-hover:text-white transition-colors">Submit
+                                    Cryptographic Proofs</h4>
+                                <p class="text-sm text-gray-500">PoAC Verification</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center py-2">
+                            <div class="h-10 w-[1px] bg-gradient-to-b from-exo-yellow/50 to-transparent relative">
+                                <i
+                                    class="fa-solid fa-chevron-down absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] text-exo-yellow/50"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="flex items-center gap-4 bg-black/40 backdrop-blur-sm p-4 rounded-xl border border-yellow-500/30 transition-colors group cursor-default shadow-[0_0_20px_rgba(255,193,0,0.15)] relative overflow-hidden">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-r from-yellow-500/10 to-transparent pointer-events-none">
+                            </div>
+                            <div
+                                class="w-12 h-12 bg-yellow-500/20 rounded-xl border border-yellow-500/50 flex items-center justify-center text-exo-yellow transition-colors relative z-10">
+                                <i class="fa-solid fa-scale-balanced text-lg drop-shadow-[0_0_8px_#FFC100]"></i>
+                            </div>
+                            <div class="relative z-10">
+                                <h4 class="font-bold text-white transition-colors">
+                                    Accumulate Intelligence Weight</h4>
+                                <p class="text-sm text-yellow-500/70">On-chain Settlement</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-1 lg:order-2">
+                <h2 class="section-title section-title-left text-4xl font-bold mb-8 text-white">The Physical Computation
+                    Layer of
+                    the AGI Stack
+                </h2>
+
+                <div class="space-y-8">
+                    <div class="flex gap-4 group">
+                        <div
+                            class="w-12 h-12 rounded-full dark-card border border-exo-yellow/50 group-hover:border-exo-yellow group-hover:shadow-[0_0_15px_rgba(255,193,0,0.3)] flex-shrink-0 flex items-center justify-center text-exo-yellow font-bold text-xl transition-all">
+                            1</div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2 text-white">Standardized Execution</h3>
+                            <p class="text-gray-400">The only standardized node that executes real AI computation for
+                                the network.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 group">
+                        <div
+                            class="w-12 h-12 rounded-full dark-card border border-exo-yellow/50 group-hover:border-exo-yellow group-hover:shadow-[0_0_15px_rgba(255,193,0,0.3)] flex-shrink-0 flex items-center justify-center text-exo-yellow font-bold text-xl transition-all">
+                            2</div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2 text-white">Measurable Architecture</h3>
+                            <p class="text-gray-400">The only hardware architecture eligible for PoAC-based measurement
+                                and reward distribution.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 group">
+                        <div
+                            class="w-12 h-12 rounded-full dark-card border border-exo-yellow/50 group-hover:border-exo-yellow group-hover:shadow-[0_0_15px_rgba(255,193,0,0.3)] flex-shrink-0 flex items-center justify-center text-exo-yellow font-bold text-xl transition-all">
+                            3</div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2 text-white">Critical Interface</h3>
+                            <p class="text-gray-400">The sole interface between physical computation and on-chain
+                                settlement.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05 How It Works (PoAC) -->
+    <section id="poac" class="py-24 bg-[#0B0C10] text-white relative">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10">
+        </div>
+        <div class="max-w-[1440px] mx-auto px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="section-title text-4xl font-bold mb-4 text-white drop-shadow-md">Network Weight Is Determined
+                    by <span
+                        class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 to-yellow-600">Intelligence</span>
+                </h2>
+                <h3 class="text-2xl text-gray-500 mb-6 font-light">Not Compute Capacity</h3>
+                <p class="text-xl text-yellow-500 drop-shadow-[0_0_10px_rgba(255,193,0,0.3)]">PoAC measures and rewards
+                    verifiable AI intelligence contributions.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Mechanism Column -->
+                <div
+                    class="col-span-1 lg:col-span-2 rounded-2xl p-8 border border-white/5 bg-[#12131A] shadow-[inset_0_0_80px_rgba(255,193,0,0.02)]">
+                    <h4 class="text-lg font-bold mb-8 text-exo-yellow uppercase tracking-wider">Three-Step Mechanism
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div
+                            class="dark-card p-6 rounded-xl hover:border-yellow-500/50 transition-all cursor-default group">
+                            <i
+                                class="fa-solid fa-laptop-code text-3xl text-gray-500 group-hover:text-exo-yellow mb-4 transition-colors drop-shadow-[0_0_5px_rgba(255,193,0,0)] group-hover:drop-shadow-[0_0_10px_#FFC100]"></i>
+                            <h5 class="font-bold mb-2 text-gray-200 group-hover:text-white transition-colors">Local
+                                Computation</h5>
+                            <p class="text-sm text-gray-400">Nodes perform AI tasks locally.</p>
+                        </div>
+                        <div
+                            class="dark-card p-6 rounded-xl hover:border-yellow-500/50 transition-all cursor-default group">
+                            <i
+                                class="fa-solid fa-file-signature text-3xl text-gray-500 group-hover:text-exo-yellow mb-4 transition-colors drop-shadow-[0_0_5px_rgba(255,193,0,0)] group-hover:drop-shadow-[0_0_10px_#FFC100]"></i>
+                            <h5 class="font-bold mb-2 text-gray-200 group-hover:text-white transition-colors">Proof
+                                Submission</h5>
+                            <p class="text-sm text-gray-400">Cryptographic proofs sent to network.</p>
+                        </div>
+                        <div
+                            class="dark-card p-6 rounded-xl hover:border-yellow-500/50 transition-all cursor-default group">
+                            <i
+                                class="fa-solid fa-scale-balanced text-3xl text-gray-500 group-hover:text-exo-yellow mb-4 transition-colors drop-shadow-[0_0_5px_rgba(255,193,0,0)] group-hover:drop-shadow-[0_0_10px_#FFC100]"></i>
+                            <h5 class="font-bold mb-2 text-gray-200 group-hover:text-white transition-colors">On-Chain
+                                Settlement</h5>
+                            <p class="text-sm text-gray-400">Rewards distributed based on value.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accumulation Column -->
+                <div
+                    class="col-span-1 rounded-2xl p-8 border border-yellow-500/20 relative overflow-hidden group transition-all hover:border-yellow-500/50 hover:shadow-[0_0_30px_rgba(255,193,0,0.1)] bg-gradient-to-b from-[#12131A] to-[#1A180F]">
+                    <div
+                        class="absolute -right-10 -bottom-10 text-9xl text-exo-yellow opacity-[0.03] rotate-12 transition-transform group-hover:scale-110 group-hover:opacity-10">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <div class="absolute top-0 right-0 p-8">
+                        <div class="w-16 h-16 bg-exo-yellow rounded-full filter blur-3xl opacity-20"></div>
+                    </div>
+                    <h4 class="text-lg font-bold mb-6 uppercase tracking-wider text-exo-yellow drop-shadow-sm">What Gets
+                        Accumulated
+                    </h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-center gap-3">
+                            <i
+                                class="fa-solid fa-circle-check text-yellow-500 transition-all duration-300 group-hover:drop-shadow-[0_0_8px_#FFC100]"></i>
+                            <span class="font-medium text-gray-300">Model Capabilities</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i
+                                class="fa-solid fa-circle-check text-yellow-500 transition-all duration-300 group-hover:drop-shadow-[0_0_8px_#FFC100]"></i>
+                            <span class="font-medium text-gray-300">Agent Modules</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i
+                                class="fa-solid fa-circle-check text-yellow-500 transition-all duration-300 group-hover:drop-shadow-[0_0_8px_#FFC100]"></i>
+                            <span class="font-medium text-gray-300">Long-Term Network Influence</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 06 Value Created -->
+    <section id="value" class="py-24 bg-[#12131A] border-y border-white/5 relative">
+        <div class="absolute inset-0 z-0 opacity-20 pointer-events-none"
+            style="background-image: radial-gradient(circle at 50% 50%, rgba(255,193,0,0.1) 0%, transparent 60%);">
+        </div>
+        <div class="max-w-[1440px] mx-auto px-8 relative z-10">
+            <h2 class="section-title text-4xl font-bold mb-16 text-center text-white drop-shadow-md">How ExoBrain
+                Reshapes the AGI Economy</h2>
+
+            <div class="flex flex-col md:flex-row items-stretch justify-center gap-6 md:gap-0 mt-12 mb-8 relative">
+                <!-- Col 1 (Tucked Behind Left) -->
+                <div
+                    class="w-full md:w-1/3 p-10 rounded-3xl md:rounded-r-none border border-white/10 bg-white/5 backdrop-blur-md z-0 transform md:translate-x-8 md:scale-95 shadow-lg transition-all hover:bg-white/10 group">
+                    <div class="text-gray-500 group-hover:text-exo-yellow transition-colors text-4xl mb-6">
+                        <i class="fa-solid fa-dna drop-shadow-sm"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-white">Noema</h3>
+                    <p class="text-gray-400 font-light">Model capabilities continuously evolve through verifiable
+                        intelligence
+                        contributions.</p>
+                </div>
+
+                <!-- Col 2 (Center Hero Card) -->
+                <div
+                    class="w-full md:w-1/3 bg-[#0B0A08] p-12 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] z-10 border border-exo-yellow/20 relative transform transition-all hover:-translate-y-1 hover:border-exo-yellow/40 overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-b from-exo-yellow/5 to-transparent pointer-events-none">
+                    </div>
+
+                    <div class="relative z-10 text-center md:text-left">
+                        <div class="text-exo-yellow text-5xl mb-6">
+                            <i class="fa-solid fa-users-gear"></i>
+                        </div>
+                        <h3 class="text-3xl font-black mb-4 text-white">Agents</h3>
+                        <p class="text-gray-300 text-lg font-light leading-relaxed">Intelligent services become
+                            measurable and economically
+                            settleable assets within the ExoBrain network.</p>
+
+                        <div
+                            class="mt-8 pt-6 border-t border-white/5 flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-widest">
+                            <span>Core Asset Layer</span>
+                            <i class="fa-solid fa-arrow-right text-exo-yellow/50"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Col 3 (Tucked Behind Right) -->
+                <div
+                    class="w-full md:w-1/3 p-10 rounded-3xl md:rounded-l-none border border-white/10 bg-white/5 backdrop-blur-md z-0 transform md:-translate-x-8 md:scale-95 shadow-lg transition-all hover:bg-white/10 group">
+                    <div class="text-gray-500 group-hover:text-exo-yellow transition-colors text-4xl mb-6">
+                        <i class="fa-solid fa-globe drop-shadow-sm"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-white">AGI Economy</h3>
+                    <p class="text-gray-400 font-light">Computation becomes a productive, long-term economic asset
+                        rather than a
+                        sunk cost.</p>
+                </div>
+            </div>
+
+            <div
+                class="mt-12 p-6 bg-yellow-500/10 rounded-xl border border-yellow-500/20 text-center shadow-[0_0_15px_rgba(255,193,0,0.05)]">
+                <p class="text-exo-yellow font-medium drop-shadow-sm">
+                    <i class="fa-solid fa-star mr-2 text-yellow-400"></i>
+                    All ExoBrain computation is dedicated to verifiable AI tasks and permanently accumulated as network
+                    intelligence.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 07 Rewards & Economics -->
+    <section id="rewards" class="py-24 tech-grid relative bg-[#12131A] border-y border-white/5">
+        <div class="max-w-[1440px] mx-auto px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="section-title text-4xl font-bold mb-4 text-white">Beyond Block Rewards</h2>
+                <h3 class="text-2xl text-exo-yellow font-bold mb-4">Long-Term
+                    Intelligence Rights</h3>
+                <p class="text-xs text-gray-500 uppercase tracking-[0.2em] font-medium">All rewards originate from
+                    verifiable AI
+                    intelligence contributions</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div
+                    class="card-glow dark-card p-8 rounded-2xl border-t-4 border-yellow-500/20 hover:border-yellow-500/40 transition-colors">
+                    <h4 class="text-sm font-bold text-yellow-500/60 mb-2 uppercase tracking-widest">Layer 1</h4>
+                    <h3 class="text-2xl font-bold text-white mb-4">PoAC Block Rewards</h3>
+                    <div class="text-3xl font-mono text-gray-300 mb-2">$NOOS</div>
+                    <p class="text-sm text-gray-400 font-light">Base incentive for network participation and uptime.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div
+                    class="card-glow dark-card p-8 rounded-2xl border-t-2 border-exo-yellow transform md:-translate-y-4 shadow-[0_20px_40px_rgba(0,0,0,0.3)] relative overflow-hidden group">
+                    <div
+                        class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-yellow-500/5 to-transparent pointer-events-none">
+                    </div>
+                    <h4 class="relative z-10 text-xs font-bold text-exo-yellow mb-2 uppercase tracking-widest">
+                        Layer 2</h4>
+                    <h3 class="relative z-10 text-2xl font-bold text-white mb-4">Model & Agent Incentives</h3>
+                    <div class="relative z-10 text-3xl font-mono text-white mb-2">Royalties</div>
+                    <p class="relative z-10 text-sm text-gray-300 font-light">Earn from the usage of models and agents
+                        you contribute to.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div
+                    class="card-glow dark-card p-8 rounded-2xl border-t-4 border-yellow-500/20 hover:border-yellow-500/40 transition-colors">
+                    <h4 class="text-sm font-bold text-yellow-500/60 mb-2 uppercase tracking-widest">Layer 3</h4>
+                    <h3 class="text-2xl font-bold text-white mb-4">IntelliPoint Weight</h3>
+                    <div class="text-3xl font-mono text-gray-300 mb-2">Governance</div>
+                    <p class="text-sm text-gray-400 font-light">Long-term influence over the network's direction.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 08 Why Now -->
+    <section id="why-now" class="py-24 bg-[#08090C] relative">
+        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-96 h-96 rounded-full blur-[100px] opacity-10 pointer-events-none"
+            style="background: #FFC100;"></div>
+        <div class="max-w-[1440px] mx-auto px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row gap-16 items-center">
+                <div class="lg:w-1/2">
+                    <h2 class="text-5xl font-black mb-8 text-white drop-shadow-md">Why Now?</h2>
+                    <p class="text-xl text-gray-300 italic border-l-4 border-exo-yellow pl-6 py-2 mb-8 font-light">
+                        "The earlier intelligence is contributed, the earlier it becomes foundational to the AGI
+                        economy."
+                    </p>
+                </div>
+
+                <div class="lg:w-1/2 relative space-y-8 pl-4 lg:pl-0">
+                    <!-- Vertical Connecting Line -->
+                    <div
+                        class="absolute left-10 lg:left-6 top-8 bottom-8 w-0.5 bg-gradient-to-b from-exo-yellow to-white/5 z-0">
+                    </div>
+
+                    <div
+                        class="relative z-10 flex items-start gap-6 p-6 dark-card hover:border-yellow-500/50 transition-all group cursor-default shadow-lg hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(255,193,0,0.15)] rounded-2xl">
+                        <div
+                            class="w-12 h-12 flex-shrink-0 rounded-full bg-[#12131A] border-2 border-exo-yellow shadow-[0_0_15px_rgba(255,193,0,0.3)] flex items-center justify-center text-xl font-bold text-white group-hover:bg-exo-yellow group-hover:text-gray-900 transition-colors relative">
+                            1
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-exo-yellow transition-colors">
+                                Testnet Stage</h3>
+                            <p class="text-gray-400 font-light">Current phase offers the lowest entry threshold for new
+                                nodes.</p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="relative z-10 flex items-start gap-6 p-6 dark-card hover:border-yellow-500/50 transition-all group cursor-default shadow-lg hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(255,193,0,0.15)] rounded-2xl">
+                        <div
+                            class="w-12 h-12 flex-shrink-0 rounded-full bg-[#12131A] border-2 border-white/20 flex items-center justify-center text-xl font-bold text-gray-500 group-hover:border-exo-yellow group-hover:bg-exo-yellow group-hover:text-gray-900 shadow-sm transition-colors relative">
+                            2
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-exo-yellow transition-colors">
+                                Early Accumulation</h3>
+                            <p class="text-gray-400 font-light">Intelligence contributions can be accumulated and
+                                compounded early.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="relative z-10 flex items-start gap-6 p-6 dark-card hover:border-yellow-500/50 transition-all group cursor-default shadow-lg hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(255,193,0,0.15)] rounded-2xl">
+                        <div
+                            class="w-12 h-12 flex-shrink-0 rounded-full bg-[#12131A] border-2 border-white/20 flex items-center justify-center text-xl font-bold text-gray-500 group-hover:border-exo-yellow group-hover:bg-exo-yellow group-hover:text-gray-900 shadow-sm transition-colors relative">
+                            3
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white mb-2 group-hover:text-exo-yellow transition-colors">
+                                Network Advantage</h3>
+                            <p class="text-gray-400 font-light">IntelliPoint establishes a long-term strategic advantage
+                                in the
+                                ecosystem.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 09 Specs -->
+    <section id="specs"
+        class="py-24 bg-gradient-to-b from-[#12131A] to-[#08090C] text-white border-y border-white/5 relative overflow-hidden">
+        <div
+            class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20">
+        </div>
+        <div class="max-w-[1440px] mx-auto px-8 relative z-10">
+            <h2 class="section-title text-3xl font-bold mb-12 text-center text-white drop-shadow-md">Directional
+                Hardware
+                Requirements</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <!-- Spec 1 -->
+                <div
+                    class="dark-card p-6 rounded-xl transition-all cursor-default hover:border-exo-yellow/30 hover:-translate-y-1">
+                    <i class="fa-solid fa-microchip text-2xl text-exo-yellow mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2 text-white">GPU</h3>
+                    <p class="text-sm text-gray-400 font-light">High-performance optimized for training & inference.</p>
+                </div>
+                <!-- Spec 2 -->
+                <div
+                    class="dark-card p-6 rounded-xl transition-all cursor-default hover:border-exo-yellow/30 hover:-translate-y-1">
+                    <i class="fa-solid fa-memory text-2xl text-exo-yellow mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2 text-white">Memory</h3>
+                    <p class="text-sm text-gray-400 font-light">Sufficient VRAM for model context workloads.</p>
+                </div>
+                <!-- Spec 3 -->
+                <div
+                    class="dark-card p-6 rounded-xl transition-all cursor-default hover:border-exo-yellow/30 hover:-translate-y-1">
+                    <i class="fa-solid fa-network-wired text-2xl text-exo-yellow mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2 text-white">Network</h3>
+                    <p class="text-sm text-gray-400 font-light">High bandwidth, low latency, stable connectivity.</p>
+                </div>
+                <!-- Spec 4 -->
+                <div
+                    class="dark-card p-6 rounded-xl transition-all cursor-default hover:border-exo-yellow/30 hover:-translate-y-1">
+                    <i class="fa-solid fa-bolt text-2xl text-exo-yellow mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2 text-white">Power</h3>
+                    <p class="text-sm text-gray-400 font-light">Designed for 24/7 continuous operation.</p>
+                </div>
+                <!-- Spec 5 -->
+                <div
+                    class="dark-card p-6 rounded-xl transition-all cursor-default hover:border-exo-yellow/30 hover:-translate-y-1">
+                    <i class="fa-solid fa-server text-2xl text-exo-yellow mb-4"></i>
+                    <h3 class="font-bold text-lg mb-2 text-white">Deployment</h3>
+                    <p class="text-sm text-gray-400 font-light">Supports standalone and clustered configurations.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10 Ecosystem -->
+    <section id="ecosystem" class="py-32 bg-[#12131A] tech-grid relative z-10">
+        <div class="max-w-[1440px] mx-auto px-8 text-center">
+            <h2 class="section-title text-4xl font-bold mb-4 text-white drop-shadow-md">The Full AGI Economic Stack</h2>
+            <p class="text-gray-400 mb-16 font-light">Become a Foundational Intelligence Node in the AGI Economy</p>
+
+            <div class="flex flex-wrap justify-center items-center gap-4 md:gap-8 max-w-4xl mx-auto">
+                <span
+                    class="px-8 py-3 rounded-lg font-bold text-gray-900 border border-exo-yellow bg-exo-yellow shadow-[0_4px_20px_rgba(255,193,0,0.2)]">ExoBrain</span>
+                <i class="fa-solid fa-arrow-right text-exo-yellow/40"></i>
+                <span
+                    class="px-6 py-3 bg-white/5 border border-white/10 text-gray-400 rounded-lg font-medium">Noos</span>
+                <i class="fa-solid fa-arrow-right text-exo-yellow/40"></i>
+                <span
+                    class="px-6 py-3 bg-white/5 border border-white/10 text-gray-400 rounded-lg font-medium">Noema</span>
+                <i class="fa-solid fa-arrow-right text-exo-yellow/40"></i>
+                <span
+                    class="px-6 py-3 bg-white/5 border border-white/10 text-gray-400 rounded-lg font-medium">Agents</span>
+                <i class="fa-solid fa-arrow-right text-exo-yellow/40"></i>
+                <span
+                    class="px-6 py-3 bg-white/5 border border-white/10 text-gray-400 rounded-lg font-medium">Applications</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 11 Final CTA -->
+    <section id="cta" class="py-32 relative overflow-hidden group bg-[#08090C] border-t border-white/10">
+        <!-- Interactive Mouse Follow Glow -->
+        <div id="cta-glow"
+            class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-0"
+            style="background: radial-gradient(800px circle at 50% 50%, rgba(255,193,0,0.15), transparent 40%);"></div>
+
+        <!-- Tech Grid Background -->
+        <div class="absolute inset-0 z-0 opacity-20 pointer-events-none" style="background-image: 
+            linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;">
+        </div>
+
+        <div class="max-w-[1440px] mx-auto px-8 text-center relative z-10">
+            <h2 class="text-4xl md:text-6xl font-black text-white mb-8 leading-tight tracking-tight">
+                Become a Foundational <br class="hidden md:block" />
+                <span class="text-exo-yellow">Intelligence
+                    Node</span>
+            </h2>
+            <p class="text-xl text-gray-400 mb-12 max-w-2xl mx-auto font-light">Join the AGI economy and turn
+                computation into measurable, long-term verifiable assets.</p>
+
+            <button
+                class="px-12 py-5 bg-exo-yellow text-gray-900 text-xl font-bold rounded-2xl hover:scale-105 transition-all shadow-[0_10px_30px_rgba(255,193,0,0.2)] hover:shadow-[0_15px_40px_rgba(255,193,0,0.3)] relative overflow-hidden group/btn hover:bg-[#FFD54F]">
+                <span class="relative z-10 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-bolt"></i> Run ExoBrain Nodes
+                </span>
+                <div class="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity z-0">
+                </div>
+            </button>
+        </div>
+
+        <script>
+            // Unified mouse tracking glow effect
+            function initGlowEffect(sectionId, glowId, opacityLevel) {
+                const section = document.getElementById(sectionId);
+                const glow = document.getElementById(glowId);
+                if (section && glow) {
+                    section.addEventListener('mousemove', (e) => {
+                        const rect = section.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        glow.style.background = `radial-gradient(800px circle at ${x}px ${y}px, rgba(255,193,0,${opacityLevel}), transparent 40%)`;
+                    });
+                }
+            }
+
+            initGlowEffect('cta', 'cta-glow', 0.15);
+            initGlowEffect('hero', 'hero-glow', 0.1);
+        </script>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" class="bg-[#0B0C10] pt-16 pb-8 border-t border-white/5 relative z-20">
+        <div class="max-w-[1440px] mx-auto px-8 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-6 h-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370.504 370.506"
+                                class="w-full h-full drop-shadow-[0_0_8px_rgba(255,193,0,0.5)]">
+                                <path
+                                    d="M172.08,369.3a28.857,28.857,0,0,1-7.891-26.143c-.807-12.814-4.364-16.61-4.364-16.61l.033-.03-21.381-21.381-.051.045s-3.324-4.223-19.82-5.919l-.034,0a28.881,28.881,0,1,1,24.363-24.684c.025.111.048.227.067.346.022-.435.046-.866.08-1.3.031-.319.052.4.052,1.1a9.032,9.032,0,0,1-.025,1.118.63.63,0,0,1-.021-.183c-.019-.263-.046-.505-.086-.735a32.933,32.933,0,0,0,5.2,18.942l23.127,23.127c1.864,1.43,6.822,4.015,17.739,3.192l.382-.025A28.882,28.882,0,1,1,172.08,369.3Zm78.186-78.188a28.878,28.878,0,1,1,20.421,8.459A28.878,28.878,0,0,1,250.266,291.107Zm78.186-78.185a28.878,28.878,0,1,1,20.421,8.459A28.878,28.878,0,0,1,328.451,212.922Zm-156.371,0a29.176,29.176,0,0,1-2.2-2.464q-.108-.1-.217-.2a46.817,46.817,0,0,0-18.918-10.333H76.706l-.006.07s-8.136.813-16.324,8.208a28.846,28.846,0,1,1,.433-30.713c7.659,7.177,13.729,7.568,14.67,7.584h75.531a34.531,34.531,0,0,0,17.6-8.808,28.885,28.885,0,1,1,3.469,36.657Zm78.186-78.185a28.878,28.878,0,1,1,20.421,8.459A28.878,28.878,0,0,1,250.266,134.736Zm-156.371,0a28.883,28.883,0,0,1,27.2-48.5c.279.006.57.021.876.047,7.674.64,12.117-1.742,14.271-3.465l1.637-1.637,23.13-23.132c1.332-1.736,3.665-6.159,3.313-15.592a28.884,28.884,0,1,1,29.858,22.5c-.583.046-1.222.071-1.922.073-16.916.05-21.691,4.527-21.691,4.527l-.03-.034L149.151,90.909l.045.05a1.281,1.281,0,0,0-.232.137l-.875.875c-1.329,1.689-3.525,6.061-4.662,17.091-.1.921-.218,1.744-.364,2.475a28.881,28.881,0,0,1-49.169,23.2Z"
+                                    transform="translate(-7.249 -7.249)" fill="#FFC100" />
+                            </svg>
+                        </div>
+                        <span
+                            class="text-lg font-bold text-white transition-colors hover:text-exo-yellow cursor-pointer">ExoBrain</span>
+                    </div>
+                    <p class="text-gray-400 text-sm font-light">Building the hardware foundation for verifiable
+                        artificial general
+                        intelligence.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-4">Product</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-exo-yellow transition-colors">Hardware Specs</a></li>
+                        <li><a href="#" class="hover:text-exo-yellow transition-colors">PoAC Protocol</a></li>
+                        <li><a href="#" class="hover:text-exo-yellow transition-colors">Testnet</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-4">Resources</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-exo-yellow transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-exo-yellow transition-colors">Whitepaper</a></li>
+                        <li><a href="#" class="hover:text-exo-yellow transition-colors">Explorer</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-white mb-4">Community</h4>
+                    <div class="flex gap-4">
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:border-exo-yellow hover:text-exo-yellow hover:shadow-[0_0_15px_rgba(255,193,0,0.2)] transition-all">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:border-exo-yellow hover:text-exo-yellow hover:shadow-[0_0_15px_rgba(255,193,0,0.2)] transition-all">
+                            <i class="fa-brands fa-discord"></i>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:border-exo-yellow hover:text-exo-yellow hover:shadow-[0_0_15px_rgba(255,193,0,0.2)] transition-all">
+                            <i class="fa-brands fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2024 ExoBrain Network. All rights reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-exo-yellow transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-exo-yellow transition-colors">Terms of Service</a>
+                </div>
+            </div>
+    </footer>
+
+</body>
+
+</html>
